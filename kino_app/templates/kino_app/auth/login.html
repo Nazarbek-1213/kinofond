@@ -1,0 +1,29 @@
+{% extends 'kino_app/base.html' %}
+{% block title %}Kirish — KinoFond{% endblock %}
+{% block content %}
+<div class="kf-auth-page">
+  <div class="kf-auth-card">
+    <div class="kf-auth-logo"><i class="bi bi-camera-reels-fill text-danger"></i> KinoFond</div>
+    <h3 class="kf-auth-title">Kirish</h3>
+    {% if messages %}
+      {% for msg in messages %}
+      <div class="alert alert-danger">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label text-muted">Email</label>
+        <input type="email" name="username" class="form-control kf-input" placeholder="email@example.com" required>
+      </div>
+      <div class="mb-4">
+        <label class="form-label text-muted">Parol</label>
+        <input type="password" name="password" class="form-control kf-input" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-danger w-100 btn-lg">Kirish</button>
+    </form>
+    <hr class="kf-divider mt-4">
+    <p class="text-center text-muted">Hisobingiz yo'qmi? <a href="{% url 'register' %}" class="text-danger">Ro'yxatdan o'ting</a></p>
+  </div>
+</div>
+{% endblock %}

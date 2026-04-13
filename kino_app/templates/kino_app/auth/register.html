@@ -1,0 +1,25 @@
+{% extends 'kino_app/base.html' %}
+{% block title %}Ro'yxatdan o'tish — KinoFond{% endblock %}
+{% block content %}
+<div class="kf-auth-page">
+  <div class="kf-auth-card">
+    <div class="kf-auth-logo"><i class="bi bi-camera-reels-fill text-danger"></i> KinoFond</div>
+    <h3 class="kf-auth-title">Ro'yxatdan o'tish</h3>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label text-muted">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+        <div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-danger w-100 btn-lg mt-2">Ro'yxatdan o'tish</button>
+    </form>
+    <hr class="kf-divider mt-4">
+    <p class="text-center text-muted">Hisobingiz bormi? <a href="{% url 'login' %}" class="text-danger">Kirish</a></p>
+  </div>
+</div>
+{% endblock %}

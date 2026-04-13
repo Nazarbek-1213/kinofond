@@ -1,0 +1,28 @@
+{% extends 'kino_app/base.html' %}
+{% block title %}Yangiliklar — KinoFond{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-5">
+  <h2 class="kf-section-title mb-4"><i class="bi bi-newspaper text-info"></i> Rasmiy yangiliklar</h2>
+  <div class="row g-4">
+    {% for item in news %}
+    <div class="col-md-6 col-lg-4">
+      <a href="{% url 'news_detail' item.pk %}" class="kf-news-card">
+        {% if item.image %}
+        <img src="{{ item.image.url }}" class="kf-news-img" alt="{{ item.title }}">
+        {% else %}
+        <div class="kf-news-img kf-card-no-img"><i class="bi bi-newspaper" style="font-size:2rem"></i></div>
+        {% endif %}
+        <div class="kf-news-body">
+          <p class="kf-news-date"><i class="bi bi-calendar3"></i> {{ item.created_at|date:"d.m.Y" }}</p>
+          <h5 class="kf-news-title">{{ item.title }}</h5>
+          <p class="kf-news-excerpt">{{ item.content|truncatewords:20 }}</p>
+          <span class="kf-read-more">Batafsil o'qish <i class="bi bi-arrow-right"></i></span>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <div class="kf-empty-state"><i class="bi bi-newspaper"></i><h4>Yangiliklar yo'q</h4></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+<div class="kf-card">
+  <a href="{% url 'movie_detail' movie.pk %}" class="kf-card-link">
+    {% if movie.poster %}
+    <img src="{{ movie.poster.url }}" class="kf-card-img" alt="{{ movie.title }}" loading="lazy">
+    {% else %}
+    <div class="kf-card-img kf-card-no-img"><i class="bi bi-film"></i></div>
+    {% endif %}
+    <div class="kf-card-overlay">
+      <div class="kf-card-play"><i class="bi bi-play-circle-fill"></i></div>
+      <div class="kf-card-info">
+        <div class="kf-card-rating"><i class="bi bi-star-fill text-warning"></i> {{ movie.rating }}</div>
+        <div class="kf-card-views"><i class="bi bi-eye"></i> {{ movie.views }}</div>
+      </div>
+    </div>
+  </a>
+  <div class="kf-card-body">
+    <h6 class="kf-card-title">
+      <a href="{% url 'movie_detail' movie.pk %}">{{ movie.title }}</a>
+    </h6>
+    <div class="kf-card-meta">
+      <span class="kf-badge-year">{{ movie.year }}</span>
+      {% for genre in movie.genres.all|slice:":2" %}
+      <span class="kf-badge-genre">{{ genre.name }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>

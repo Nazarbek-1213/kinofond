@@ -1,0 +1,197 @@
+{% extends 'kino_app/base.html' %}
+{% block title %}{{ movie.title }} — KinoFond{% endblock %}
+
+{% block content %}
+<!-- BACKDROP -->
+<div class="kf-detail-backdrop" {% if movie.poster %}style="background-image: url('{{ movie.poster.url }}');"{% endif %}></div>
+
+<div class="container-fluid px-4 py-4 kf-detail-content">
+  <div class="row g-5">
+
+    <!-- POSTER + ACTIONS -->
+    <div class="col-md-3 col-lg-2">
+      <div class="kf-detail-poster-wrap">
+        {% if movie.poster %}
+        <img src="{{ movie.poster.url }}" class="kf-detail-poster" alt="{{ movie.title }}">
+        {% else %}
+        <div class="kf-detail-poster kf-card-no-img"><i class="bi bi-film" style="font-size:3rem"></i></div>
+        {% endif %}
+
+        <!-- FAVORITE BUTTON -->
+        <div class="mt-3 d-grid gap-2">
+          {% if user.is_authenticated %}
+          <a href="{% url 'toggle_favorite' movie.pk %}" class="btn {% if is_favorite %}btn-danger{% else %}btn-outline-danger{% endif %} kf-fav-btn" id="favBtn">
+            <i class="bi bi-heart{% if is_favorite %}-fill{% endif %}"></i>
+            {% if is_favorite %}Sevimlilardan olib tashlash{% else %}Sevimlilarga qo'shish{% endif %}
+          </a>
+          {% else %}
+          <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-danger">
+            <i class="bi bi-heart"></i> Sevimlilar
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN INFO -->
+    <div class="col-md-9 col-lg-10">
+
+      <!-- BREADCRUMB -->
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb kf-breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'home' %}">Bosh sahifa</a></li>
+          <li class="breadcrumb-item active">{{ movie.title }}</li>
+        </ol>
+      </nav>
+
+      <h1 class="kf-detail-title">{{ movie.title }}</h1>
+
+      <!-- META BADGES -->
+      <div class="kf-detail-meta mb-4">
+        <span class="kf-badge-year">{{ movie.year }}</span>
+        <span class="kf-rating-badge large"><i class="bi bi-star-fill text-warning"></i> {{ movie.rating }}</span>
+        <span class="kf-meta-item"><i class="bi bi-eye"></i> {{ movie.views }} ko'rishlar</span>
+        <span class="kf-meta-item"><i class="bi bi-clock"></i> {{ movie.duration }} daqiqa</span>
+        {% for genre in movie.genres.all %}
+        <a href="{% url 'genre_movies' genre.slug %}" class="kf-badge-genre">{{ genre.name }}</a>
+        {% endfor %}
+      </div>
+
+      <!-- VIDEO PLAYER -->
+      {% if movie.video_url %}
+      <div class="kf-player-wrap mb-5">
+        {% if 'youtube.com/embed/' in embed_url or 'youtu.be' in movie.video_url %}
+        <div class="kf-player-responsive">
+          <iframe src="{{ embed_url }}" frameborder="0" allowfullscreen
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  class="kf-player-iframe"></iframe>
+        </div>
+        {% else %}
+        <video controls class="kf-video-player w-100">
+          <source src="{{ movie.video_url }}" type="video/mp4">
+          Brauzeringiz video formatini qo'llab-quvvatlamaydi.
+        </video>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="kf-no-video mb-5">
+        <i class="bi bi-camera-video-off-fill"></i>
+        <p>Video hozircha mavjud emas</p>
+      </div>
+      {% endif %}
+
+      <!-- DESCRIPTION -->
+      <div class="kf-detail-section mb-5">
+        <h3 class="kf-section-title mb-3"><i class="bi bi-file-text"></i> Tavsif</h3>
+        <p class="kf-detail-desc">{{ movie.description }}</p>
+      </div>
+
+      <!-- RATING SECTION -->
+      <div class="kf-detail-section mb-5">
+        <h3 class="kf-section-title mb-3"><i class="bi bi-star-half text-warning"></i> Baho bering</h3>
+        <div class="d-flex align-items-center gap-4">
+          <div class="kf-rating-display">
+            <span class="kf-rating-big">{{ movie.rating }}</span>
+            <span class="text-muted">/ 5</span>
+            <div class="kf-stars-display">
+              {% for i in star_range %}
+              <i class="bi bi-star{% if i <= movie.rating %}-fill{% endif %} {% if i <= movie.rating %}text-warning{% else %}text-muted{% endif %}"></i>
+              {% endfor %}
+            </div>
+          </div>
+
+          {% if user.is_authenticated %}
+          <div>
+            <p class="text-muted small mb-2">Sizning bahoyingiz: {% if user_rating %}<strong class="text-warning">{{ user_rating.rating }}⭐</strong>{% else %}berilmagan{% endif %}</p>
+            <form method="post" action="{% url 'rate_movie' movie.pk %}" id="ratingForm">
+              {% csrf_token %}
+              <input type="hidden" name="rating" id="ratingInput" value="{{ user_rating.rating|default:0 }}">
+              <div class="kf-stars-input">
+                {% for i in star_range %}
+                <i class="bi bi-star{% if user_rating and i <= user_rating.rating %}-fill text-warning{% endif %} kf-star"
+                   data-value="{{ i }}"></i>
+                {% endfor %}
+              </div>
+              <button type="submit" class="btn btn-warning btn-sm mt-2">
+                <i class="bi bi-check2"></i> Saqlash
+              </button>
+            </form>
+          </div>
+          {% else %}
+          <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-warning">
+            <i class="bi bi-star"></i> Baho berish uchun kiring
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- ACTORS -->
+      {% if cast %}
+      <div class="kf-detail-section mb-5">
+        <h3 class="kf-section-title mb-3"><i class="bi bi-people-fill"></i> Aktyorlar</h3>
+        <div class="row g-3">
+          {% for c in cast %}
+          <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <div class="kf-actor-card">
+              {% if c.actor.photo %}
+              <img src="{{ c.actor.photo.url }}" class="kf-actor-img" alt="{{ c.actor.full_name }}">
+              {% else %}
+              <div class="kf-actor-img kf-actor-no-img"><i class="bi bi-person-fill"></i></div>
+              {% endif %}
+              <div class="kf-actor-info">
+                <p class="kf-actor-name">{{ c.actor.full_name }}</p>
+                {% if c.role_name %}<p class="kf-actor-role">{{ c.role_name }}</p>{% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- RELATED MOVIES -->
+  {% if related %}
+  <section class="kf-section mt-4">
+    <h3 class="kf-section-title mb-3"><i class="bi bi-collection-fill"></i> O'xshash filmlar</h3>
+    <div class="row g-3">
+      {% for movie in related %}
+      <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        {% include 'kino_app/partials/movie_card.html' %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Star rating interaction
+document.querySelectorAll('.kf-star').forEach(star => {
+  star.addEventListener('mouseover', function() {
+    const val = parseInt(this.dataset.value);
+    document.querySelectorAll('.kf-star').forEach((s, i) => {
+      s.className = 'bi kf-star ' + (i < val ? 'bi-star-fill text-warning' : 'bi-star text-muted');
+    });
+  });
+  star.addEventListener('click', function() {
+    const val = this.dataset.value;
+    document.getElementById('ratingInput').value = val;
+    document.querySelectorAll('.kf-star').forEach((s, i) => {
+      s.className = 'bi kf-star ' + (i < val ? 'bi-star-fill text-warning' : 'bi-star text-muted');
+    });
+  });
+});
+document.querySelector('.kf-stars-input')?.addEventListener('mouseleave', function() {
+  const val = parseInt(document.getElementById('ratingInput').value);
+  document.querySelectorAll('.kf-star').forEach((s, i) => {
+    s.className = 'bi kf-star ' + (i < val ? 'bi-star-fill text-warning' : 'bi-star text-muted');
+  });
+});
+</script>
+{% endblock %}

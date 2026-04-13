@@ -1,0 +1,20 @@
+{% extends 'kino_app/base.html' %}
+{% block title %}Janrlar — KinoFond{% endblock %}
+{% block content %}
+<div class="container-fluid px-4 py-5">
+  <h2 class="kf-section-title mb-4"><i class="bi bi-grid-fill text-primary"></i> Barcha janrlar</h2>
+  <div class="row g-4">
+    {% for genre in genres %}
+    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+      <a href="{% url 'genre_movies' genre.slug %}" class="kf-genre-card">
+        <i class="bi bi-film"></i>
+        <span class="kf-genre-name">{{ genre.name }}</span>
+        <span class="kf-genre-count-big">{{ genre.movie_count }} film</span>
+      </a>
+    </div>
+    {% empty %}
+    <p class="text-muted">Janrlar mavjud emas.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

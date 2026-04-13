@@ -1,0 +1,114 @@
+{% extends 'kino_app/base.html' %}
+{% block title %}KinoFond — O'zbek Kinolari Platformasi{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+{% if trending %}
+{% with trending.0 as hero %}
+<section class="kf-hero" {% if hero.poster %}style="background-image: linear-gradient(to right, rgba(0,0,0,0.95) 40%, rgba(0,0,0,0.3) 100%), url('{{ hero.poster.url }}'); background-size: cover; background-position: center;"{% endif %}>
+  <div class="container h-100">
+    <div class="row h-100 align-items-center">
+      <div class="col-lg-6">
+        <div class="kf-hero-badge">
+          <i class="bi bi-fire text-danger"></i> Eng ko'p ko'rilgan
+        </div>
+        <h1 class="kf-hero-title">{{ hero.title }}</h1>
+        <div class="kf-hero-meta">
+          <span class="kf-badge-year">{{ hero.year }}</span>
+          <span class="kf-rating-badge"><i class="bi bi-star-fill text-warning"></i> {{ hero.rating }}</span>
+          <span class="text-muted"><i class="bi bi-eye"></i> {{ hero.views|floatformat:0 }}</span>
+        </div>
+        <p class="kf-hero-desc">{{ hero.description|truncatewords:30 }}</p>
+        <div class="kf-hero-actions">
+          <a href="{% url 'movie_detail' hero.pk %}" class="btn btn-danger btn-lg kf-btn-play">
+            <i class="bi bi-play-fill"></i> Ko'rish
+          </a>
+          <a href="{% url 'movie_detail' hero.pk %}" class="btn btn-outline-light btn-lg ms-3">
+            <i class="bi bi-info-circle"></i> Batafsil
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endwith %}
+{% endif %}
+
+<div class="container-fluid px-4 py-4">
+
+  <!-- TRENDING -->
+  <section class="kf-section mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="kf-section-title"><i class="bi bi-fire text-danger"></i> Trend filmlar</h2>
+    </div>
+    <div class="row g-3">
+      {% for movie in trending %}
+      <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        {% include 'kino_app/partials/movie_card.html' %}
+      </div>
+      {% empty %}
+      <p class="text-muted">Filmlar mavjud emas.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- UPCOMING -->
+  {% if upcoming %}
+  <section class="kf-section mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="kf-section-title"><i class="bi bi-clock-fill text-info"></i> Tez kunda</h2>
+    </div>
+    <div class="row g-3">
+      {% for movie in upcoming %}
+      <div class="col-6 col-sm-4 col-md-3 col-lg-3">
+        <div class="kf-card kf-card-upcoming">
+          {% if movie.poster %}
+          <img src="{{ movie.poster.url }}" class="kf-card-img" alt="{{ movie.title }}">
+          {% else %}
+          <div class="kf-card-img kf-card-no-img"><i class="bi bi-film"></i></div>
+          {% endif %}
+          <div class="kf-card-overlay">
+            <span class="kf-upcoming-badge"><i class="bi bi-clock"></i> Tez kunda</span>
+          </div>
+          <div class="kf-card-body">
+            <h6 class="kf-card-title">{{ movie.title }}</h6>
+            <small class="text-muted">{{ movie.year }}</small>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- LATEST -->
+  <section class="kf-section mb-5">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="kf-section-title"><i class="bi bi-lightning-fill text-warning"></i> Yangi filmlar</h2>
+    </div>
+    <div class="row g-3">
+      {% for movie in latest %}
+      <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        {% include 'kino_app/partials/movie_card.html' %}
+      </div>
+      {% empty %}
+      <p class="text-muted">Filmlar mavjud emas.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- GENRES -->
+  <section class="kf-section mb-5">
+    <h2 class="kf-section-title mb-3"><i class="bi bi-grid-fill text-primary"></i> Janrlar</h2>
+    <div class="d-flex flex-wrap gap-2">
+      {% for genre in genres %}
+      <a href="{% url 'genre_movies' genre.slug %}" class="kf-genre-chip">
+        {{ genre.name }}
+        <span class="kf-genre-count">{{ genre.movie_count }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+</div>
+{% endblock %}
